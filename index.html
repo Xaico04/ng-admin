@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Next Generation Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1226">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0F1226;--s:#1A1E3C;--s2:#242957;--tx:#ECEEFF;--mu:#9AA0C8;--ac:#4F7CFF;--co:#FF5C7A;--ok:#3DDC97}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:0 14px 90px}
+h1{font-size:22px;padding:18px 0 4px}h2{font-size:17px;margin:18px 0 8px}
+.mu{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--s);border-radius:14px;padding:14px}
+.big{font-size:26px;font-weight:700}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--s2);border:0;border-radius:10px;padding:12px;width:100%;margin:5px 0}
+button{background:var(--ac);font-weight:600;cursor:pointer}
+button.sec{background:var(--s2)}button.del{background:var(--co)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tx)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.item{display:flex;gap:10px;align-items:center;background:var(--s);border-radius:14px;padding:10px;margin-bottom:8px}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:var(--s2)}
+.item div{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item button{width:auto;padding:8px 12px}
+.fotos{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.fotos span{position:relative;flex:none}.fotos img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.fotos i{position:absolute;top:-4px;right:-4px;background:var(--co);border-radius:50%;width:22px;height:22px;text-align:center;font-style:normal;line-height:22px}
+.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--s2)}.pago{background:var(--ok);color:#06241a}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--mu);margin:0;padding:12px 4px}nav button.on{color:var(--tx);box-shadow:inset 0 -3px var(--ac);border-radius:0}
+.hide{display:none}#login{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+</style>
+</head>
+<body>
+<section id="login" class="hide">
+  <h1>Next Generation</h1><p class="mu">Entre para gerenciar a loja.</p>
+  <input id="em" type="email" placeholder="E-mail" autocomplete="username">
+  <input id="pw" type="password" placeholder="Senha" autocomplete="current-password">
+  <button onclick="entrar()">Entrar</button><p id="erro" class="mu"></p>
+</section>
+
+<main id="app" class="hide">
+  <section id="t-painel">
+    <h1>Painel</h1><p class="mu">Resumo da loja</p>
+    <div class="grid" style="margin-top:10px">
+      <div class="box"><div class="mu">Acessos hoje</div><div class="big" id="vh">0</div></div>
+      <div class="box"><div class="mu">Acessos (7 dias)</div><div class="big" id="v7">0</div></div>
+      <div class="box"><div class="mu">Vendas pagas</div><div class="big" id="vp">R$ 0,00</div></div>
+      <div class="box"><div class="mu">Pedidos pendentes</div><div class="big" id="pp">0</div></div>
+    </div>
+    <h2>Últimos pedidos</h2><div id="ult"></div>
+  </section>
+
+  <section id="t-prod" class="hide">
+    <h1>Produtos</h1>
+    <div class="box" style="margin:10px 0">
+      <b id="ftit">Novo produto</b>
+      <input id="nome" placeholder="Nome do jogo">
+      <select id="plat"><option>PS5</option><option>PS4</option><option>Xbox</option><option>Nintendo Switch</option><option>PC</option><option>Acessórios</option></select>
+      <textarea id="desc" rows="3" placeholder="Descrição curta"></textarea>
+      <input id="liq" type="number" inputmode="decimal" step="0.01" placeholder="Quanto você quer receber (R$)" oninput="prev()">
+      <p class="mu" id="prev">Digite o valor para ver o preço no Pix e no cartão.</p>
+      <label class="mu">Fotos (até 5, a primeira é a capa)</label>
+      <input id="arq" type="file" accept="image/*" multiple onchange="addFotos(this)">
+      <div class="fotos" id="fotos"></div>
+      <div class="row"><button onclick="salvar()">Salvar produto</button><button class="sec" onclick="limpar()">Limpar</button></div>
+    </div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="t-ped" class="hide"><h1>Pedidos</h1><div id="peds" style="margin-top:10px"></div></section>
+</main>
+
+<nav id="nav" class="hide">
+  <button class="on" onclick="aba('painel',this)">Painel</button>
+  <button onclick="aba('prod',this)">Produtos</button>
+  <button onclick="aba('ped',this)">Pedidos</button>
+  <button onclick="sair()">Sair</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// COLE AQUI o firebaseConfig do projeto (Console Firebase > Configurações do projeto > Seus apps)
+firebase.initializeApp({apiKey:"AIzaSyAoSGVbzeNsMo9GoPnJD_vmE8vWIrlrtmU",authDomain:"fg-store-174c2.firebaseapp.com",projectId:"fg-store-174c2",appId:"1:738681677569:web:2286ee348f95a531625d00"});
+const auth=firebase.auth(),db=firebase.firestore();
+const TX={pix:0.0099,cred:0.0498}; // taxas do Mercado Pago (Checkout, na hora)
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const precos=l=>({pix:Math.ceil(l/(1-TX.pix)),credito:Math.ceil(l/(1-TX.cred))});
+let fotos=[],editId=null,prods={},unsubs=[];
+
+function entrar(){auth.signInWithEmailAndPassword($('#em').value,$('#pw').value).catch(()=>$('#erro').textContent='E-mail ou senha incorretos.')}
+function sair(){auth.signOut()}
+auth.onAuthStateChanged(async u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  const ok=u&&(await db.doc('admins/'+u.uid).get()).exists;
+  if(u&&!ok){await auth.signOut();$('#erro').textContent='Esta conta não é de administrador.';return}
+  ['#app','#nav'].forEach(s=>$(s).classList.toggle('hide',!ok));$('#login').classList.toggle('hide',!!ok);
+  if(ok)iniciar();
+});
+function aba(n,b){['painel','prod','ped'].forEach(x=>$('#t-'+x).classList.toggle('hide',x!==n));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on')}
+
+function iniciar(){
+  const hoje=new Date().toISOString().slice(0,10),d7=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+  unsubs.push(db.collection('visits').where('dia','>=',d7).onSnapshot(s=>{
+    $('#v7').textContent=s.size;$('#vh').textContent=s.docs.filter(d=>d.data().dia===hoje).length}));
+  unsubs.push(db.collection('products').orderBy('createdAt','desc').onSnapshot(s=>{
+    prods={};$('#lista').innerHTML=s.docs.map(d=>{const p=d.data();prods[d.id]=p;
+      return `<div class="item"><img src="${esc(p.photos?.[0]||p.imageUrl)}" alt=""><div><b>${esc(p.name)}</b><span class="mu">${esc(p.platform)} · Pix ${R(p.price)}</span></div>
+      <button class="sec" onclick="editar('${d.id}')">Editar</button></div>`}).join('')||'<p class="mu">Nenhum produto ainda. Cadastre o primeiro acima.</p>'}));
+  unsubs.push(db.collection('orders').onSnapshot(s=>{
+    const os=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    const val=o=>o.total??0,pagos=os.filter(o=>o.paid);
+    $('#vp').textContent=R(pagos.reduce((t,o)=>t+Number(val(o)),0));$('#pp').textContent=os.length-pagos.length;
+    const card=o=>`<div class="item"><div><b>${esc(o.customerName||'Cliente')}</b><span class="mu">${R(val(o))}</span></div>
+      <span class="tag ${o.paid?'pago':''}">${o.paid?'Pago':'Pendente'}</span></div>`;
+    $('#ult').innerHTML=os.slice(0,5).map(card).join('')||'<p class="mu">Sem pedidos ainda.</p>';
+    $('#peds').innerHTML=os.map(o=>`<div class="item"><div><b>${esc(o.customerName||'Cliente')}</b><span class="mu">${R(val(o))}</span></div>
+      <button class="sec" onclick="alt('${o.id}','paid',${!o.paid})">${o.paid?'Pago ✓':'Marcar pago'}</button>
+      <button class="sec" onclick="alt('${o.id}','status','${o.status==='recebido'?'pendente':'recebido'}')">${o.status==='recebido'?'Recebido ✓':'Marcar recebido'}</button></div>`).join('')||'<p class="mu">Sem pedidos ainda.</p>'}));
+}
+const alt=(id,c,v)=>db.doc('orders/'+id).update({[c]:v});
+
+function prev(){const l=parseFloat($('#liq').value);
+  if(!l){$('#prev').textContent='Digite o valor para ver o preço no Pix e no cartão.';return}
+  const p=precos(l);$('#prev').textContent=`Pix: ${R(p.pix)} · Cartão: ${R(p.credito)} (parcelas: o cliente paga a taxa)`}
+
+function comprimir(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{
+  const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(f)})}
+async function addFotos(el){for(const f of el.files){if(fotos.length>=5)break;fotos.push(await comprimir(f))}el.value='';ver()}
+function ver(){$('#fotos').innerHTML=fotos.map((f,i)=>`<span><img src="${f}" alt="Foto ${i+1}"><i onclick="fotos.splice(${i},1);ver()">×</i></span>`).join('')}
+function limpar(){editId=null;fotos=[];['nome','desc','liq'].forEach(i=>$('#'+i).value='');$('#ftit').textContent='Novo produto';ver();prev()}
+function editar(id){const p=prods[id];editId=id;fotos=[...(p.photos||(p.imageUrl?[p.imageUrl]:[]))];$('#nome').value=p.name;$('#desc').value=p.description||'';
+  $('#plat').value=p.platform;$('#liq').value=p.net||'';$('#ftit').textContent='Editando: '+p.name;ver();prev();scrollTo(0,0)}
+async function salvar(){
+  const l=parseFloat($('#liq').value),nome=$('#nome').value.trim();
+  if(!nome||!l||!fotos.length){alert('Preencha o nome, o valor e adicione ao menos 1 foto.');return}
+  const p=precos(l),d={name:nome,platform:$('#plat').value,description:$('#desc').value.trim(),net:l,price:p.pix,priceCard:p.credito,photos:fotos,imageUrl:fotos[0]};
+  if(!editId)d.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+  try{editId?await db.doc('products/'+editId).update(d):await db.collection('products').add(d);limpar()}
+  catch(e){alert('Não salvou: '+e.message)}
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
