@@ -1,153 +1,173 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<title>Next Generation Admin</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F1226">
-<link rel="manifest" href="manifest.json">
-<style>
-:root{--bg:#0F1226;--s:#1A1E3C;--s2:#242957;--tx:#ECEEFF;--mu:#9AA0C8;--ac:#4F7CFF;--co:#FF5C7A;--ok:#3DDC97}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:0 14px 90px}
-h1{font-size:22px;padding:18px 0 4px}h2{font-size:17px;margin:18px 0 8px}
-.mu{color:var(--mu);font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.box{background:var(--s);border-radius:14px;padding:14px}
-.big{font-size:26px;font-weight:700}
-input,select,textarea,button{font:inherit;color:var(--tx);background:var(--s2);border:0;border-radius:10px;padding:12px;width:100%;margin:5px 0}
-button{background:var(--ac);font-weight:600;cursor:pointer}
-button.sec{background:var(--s2)}button.del{background:var(--co)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tx)}
-.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
-.item{display:flex;gap:10px;align-items:center;background:var(--s);border-radius:14px;padding:10px;margin-bottom:8px}
-.item img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:var(--s2)}
-.item div{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item button{width:auto;padding:8px 12px}
-.fotos{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.fotos span{position:relative;flex:none}.fotos img{width:72px;height:72px;object-fit:cover;border-radius:10px}
-.fotos i{position:absolute;top:-4px;right:-4px;background:var(--co);border-radius:50%;width:22px;height:22px;text-align:center;font-style:normal;line-height:22px}
-.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--s2)}.pago{background:var(--ok);color:#06241a}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{background:none;color:var(--mu);margin:0;padding:12px 4px}nav button.on{color:var(--tx);box-shadow:inset 0 -3px var(--ac);border-radius:0}
-.hide{display:none}#login{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next Generation — Games, consoles e acessórios</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section id="login" class="hide">
-  <h1>Next Generation</h1><p class="mu">Entre para gerenciar a loja.</p>
-  <input id="em" type="email" placeholder="E-mail" autocomplete="username">
-  <input id="pw" type="password" placeholder="Senha" autocomplete="current-password">
-  <button onclick="entrar()">Entrar</button><p id="erro" class="mu"></p>
+
+<header id="siteHeader">
+  <div class="brand">
+    <img src="assets/logo.png" alt="Next Generation">
+    <span>NEXT GEN</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <button class="cart-btn" id="accountToggle">Minha Conta</button>
+    <button class="cart-btn" id="cartToggle">
+      Sacola <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <img class="hero-logo" src="assets/logo.png" alt="Next Generation">
+  <span class="eyebrow">Loja de games</span>
+  <h1>Seu próximo <em>nível</em><br>começa aqui</h1>
+  <p class="sub">Jogos, consoles e acessórios selecionados pela Next Generation. Escolha, adicione à sacola e pague com Pix ou cartão. Retire na loja ou receba em casa.</p>
 </section>
 
-<main id="app" class="hide">
-  <section id="t-painel">
-    <h1>Painel</h1><p class="mu">Resumo da loja</p>
-    <div class="grid" style="margin-top:10px">
-      <div class="box"><div class="mu">Acessos hoje</div><div class="big" id="vh">0</div></div>
-      <div class="box"><div class="mu">Acessos (7 dias)</div><div class="big" id="v7">0</div></div>
-      <div class="box"><div class="mu">Vendas pagas</div><div class="big" id="vp">R$ 0,00</div></div>
-      <div class="box"><div class="mu">Pedidos pendentes</div><div class="big" id="pp">0</div></div>
+<div class="tabs">
+  <button class="tab-btn active" data-category="todos">Todos</button>
+  <button class="tab-btn" data-category="PS5">PS5</button>
+  <button class="tab-btn" data-category="PS4">PS4</button>
+  <button class="tab-btn" data-category="Xbox">Xbox</button>
+  <button class="tab-btn" data-category="Nintendo Switch">Switch</button>
+  <button class="tab-btn" data-category="PC">PC</button>
+  <button class="tab-btn" data-category="Acessórios">Acessórios</button>
+</div>
+
+<section class="section" id="colecao">
+  <div class="section-head">
+    <span class="tag">Catálogo</span>
+    <h2>Vitrine de games</h2>
+  </div>
+  <div class="grid" id="productGrid">
+    <div class="loading">CARREGANDO VITRINE...</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">
+    <img src="assets/logo.png" alt="Next Generation">
+    <span>NEXT GENERATION</span>
+  </div>
+  <div class="bottom">© 2026 NEXT GENERATION. Todos os direitos reservados.</div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>Sua Sacola</h3>
+    <button class="cart-close" id="cartClose">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total">
+      <span>Total</span>
+      <span class="val" id="cartTotalVal">R$ 0,00</span>
     </div>
-    <h2>Últimos pedidos</h2><div id="ult"></div>
-  </section>
+    <button class="btn btn-solid" id="checkoutBtn" disabled>Finalizar Compra</button>
+    <p class="modal-sub" id="cartLoginHint" style="margin:10px 0 0; text-align:center;">Você precisa entrar na sua conta pra finalizar.</p>
+  </div>
+</aside>
 
-  <section id="t-prod" class="hide">
-    <h1>Produtos</h1>
-    <div class="box" style="margin:10px 0">
-      <b id="ftit">Novo produto</b>
-      <input id="nome" placeholder="Nome do jogo">
-      <select id="plat"><option>PS5</option><option>PS4</option><option>Xbox</option><option>Nintendo Switch</option><option>PC</option><option>Acessórios</option></select>
-      <textarea id="desc" rows="3" placeholder="Descrição curta"></textarea>
-      <input id="liq" type="number" inputmode="decimal" step="0.01" placeholder="Quanto você quer receber (R$)" oninput="prev()">
-      <p class="mu" id="prev">Digite o valor para ver o preço no Pix e no cartão.</p>
-      <label class="mu">Fotos (até 5, a primeira é a capa)</label>
-      <input id="arq" type="file" accept="image/*" multiple onchange="addFotos(this)">
-      <div class="fotos" id="fotos"></div>
-      <div class="row"><button onclick="salvar()">Salvar produto</button><button class="sec" onclick="limpar()">Limpar</button></div>
+<!-- ACCOUNT DRAWER -->
+<div class="drawer-overlay" id="accountOverlay"></div>
+<aside class="cart-drawer" id="accountDrawer">
+  <div class="cart-head">
+    <h3>Minha Conta</h3>
+    <button class="cart-close" id="accountClose">✕</button>
+  </div>
+  <div class="cart-items" id="accountBody" style="padding:22px 24px;"></div>
+</aside>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="close-x" id="closeAuth">✕</button>
+    <h3 id="authTitle">Entrar</h3>
+    <p class="modal-sub">Entre com seu e-mail e senha ou crie uma conta nova.</p>
+    <form id="authForm">
+      <div class="field" style="text-align:left; margin-bottom:12px; display:none;" id="authNameField">
+        <label style="display:block; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">Nome completo</label>
+        <input type="text" id="authName" placeholder="Seu nome" style="width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      </div>
+      <div class="field" style="text-align:left; margin-bottom:12px; display:none;" id="authWhatsappField">
+        <label style="display:block; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">WhatsApp</label>
+        <input type="tel" id="authWhatsapp" inputmode="numeric" maxlength="11" autocomplete="tel-national" placeholder="DDD + número, só números" style="width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+        <span class="auth-hint">Exemplo: 91982386331 (2 dígitos do DDD + 9 dígitos)</span>
+      </div>
+      <div class="field" style="text-align:left; margin-bottom:12px; display:none;" id="authAddressFields">
+        <label style="display:block; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">Endereço (opcional)</label>
+        <input type="text" id="authAddrStreetNum" placeholder="Rua e número" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+        <input type="text" id="authAddrComplement" placeholder="Complemento (opcional)" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+        <input type="text" id="authAddrNeighborhood" placeholder="Bairro" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+        <input type="text" id="authAddrCity" placeholder="Cidade" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+        <input type="text" id="authAddrCep" placeholder="CEP (opcional)" style="width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      </div>
+      <div class="field" style="text-align:left; margin-bottom:12px;">
+        <label style="display:block; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">E-mail</label>
+        <input type="email" id="authEmail" required style="width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      </div>
+      <div class="field" style="text-align:left; margin-bottom:14px;">
+        <label style="display:block; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">Senha</label>
+        <div class="pw-wrap">
+          <input type="password" id="authPassword" required minlength="6" style="width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 76px 11px 13px; font-size:.9rem; outline:none;">
+          <button type="button" class="pw-toggle" id="authTogglePassword" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+        </div>
+        <button type="button" class="link-btn" id="authForgot">Esqueci minha senha</button>
+      </div>
+      <div class="form-error" id="authError" style="display:none; color:#d9756b; font-size:.8rem; margin-bottom:14px; text-align:left;"></div>
+      <button type="submit" class="btn btn-solid" id="authSubmit">Entrar</button>
+      <button type="button" class="btn btn-ghost" id="authToggleMode" style="margin-top:10px;">Não tenho conta — quero me cadastrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <button class="close-x" id="closeCheckout">✕</button>
+    <h3>Finalizar Pedido</h3>
+    <p class="modal-sub">Pague com Pix ou cartão de crédito de forma segura pelo Mercado Pago. A confirmação é automática.</p>
+    <div class="pix-amount" id="checkoutTotalVal">R$ 0,00</div>
+
+    <div class="delivery-choice">
+      <button type="button" class="delivery-btn" id="deliveryModeEntrega" data-mode="entrega">Entregar no meu endereço</button>
+      <button type="button" class="delivery-btn" id="deliveryModeRetirada" data-mode="retirada">Retirar na loja</button>
     </div>
-    <div id="lista"></div>
-  </section>
 
-  <section id="t-ped" class="hide"><h1>Pedidos</h1><div id="peds" style="margin-top:10px"></div></section>
-</main>
+    <div class="field" style="text-align:left; display:none;" id="checkoutAddressFields">
+      <input type="text" id="checkoutAddrStreetNum" placeholder="Rua e número" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      <input type="text" id="checkoutAddrComplement" placeholder="Complemento (opcional)" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      <input type="text" id="checkoutAddrNeighborhood" placeholder="Bairro" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      <input type="text" id="checkoutAddrCity" placeholder="Cidade" style="width:100%; margin-bottom:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+      <input type="text" id="checkoutAddrCep" placeholder="CEP (opcional)" style="width:100%; margin-bottom:14px; background:var(--panel-2); border:1px solid var(--line); color:var(--cream); padding:11px 13px; font-size:.9rem; outline:none;">
+    </div>
 
-<nav id="nav" class="hide">
-  <button class="on" onclick="aba('painel',this)">Painel</button>
-  <button onclick="aba('prod',this)">Produtos</button>
-  <button onclick="aba('ped',this)">Pedidos</button>
-  <button onclick="sair()">Sair</button>
-</nav>
+    <div class="form-error" id="checkoutError" style="display:none; color:#d9756b; font-size:.8rem; margin-bottom:14px;"></div>
+    <button class="btn btn-solid" id="payMpBtn">Pagar com Pix ou Cartão</button>
+    <p class="modal-sub" style="margin:14px 0 0;">Você será redirecionado para o ambiente seguro do Mercado Pago.</p>
+  </div>
+</div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-// COLE AQUI o firebaseConfig do projeto (Console Firebase > Configurações do projeto > Seus apps)
-firebase.initializeApp({apiKey:"AIzaSyAoSGVbzeNsMo9GoPnJD_vmE8vWIrlrtmU",authDomain:"fg-store-174c2.firebaseapp.com",projectId:"fg-store-174c2",appId:"1:738681677569:web:2286ee348f95a531625d00"});
-const auth=firebase.auth(),db=firebase.firestore();
-const TX={pix:0.0099,cred:0.0498}; // taxas do Mercado Pago (Checkout, na hora)
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const R=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const precos=l=>({pix:Math.ceil(l/(1-TX.pix)),credito:Math.ceil(l/(1-TX.cred))});
-let fotos=[],editId=null,prods={},unsubs=[];
+<!-- SUPPORT MODAL -->
+<div class="modal-overlay" id="supportModal">
+  <div class="modal">
+    <button class="close-x" id="closeSupport">✕</button>
+    <h3>Precisa de ajuda?</h3>
+    <p class="modal-sub">Escolha uma opção abaixo.</p>
+    <button class="btn btn-solid" id="supportWhatsappBtn" style="margin-bottom:10px;">Falar no WhatsApp</button>
+    <button class="btn btn-ghost" id="supportMapsBtn">Ver endereço no mapa</button>
+  </div>
+</div>
 
-function entrar(){auth.signInWithEmailAndPassword($('#em').value,$('#pw').value).catch(()=>$('#erro').textContent='E-mail ou senha incorretos.')}
-function sair(){auth.signOut()}
-auth.onAuthStateChanged(async u=>{
-  unsubs.forEach(f=>f());unsubs=[];
-  const ok=u&&(await db.doc('admins/'+u.uid).get()).exists;
-  if(u&&!ok){await auth.signOut();$('#erro').textContent='Esta conta não é de administrador.';return}
-  ['#app','#nav'].forEach(s=>$(s).classList.toggle('hide',!ok));$('#login').classList.toggle('hide',!!ok);
-  if(ok)iniciar();
-});
-function aba(n,b){['painel','prod','ped'].forEach(x=>$('#t-'+x).classList.toggle('hide',x!==n));
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on')}
-
-function iniciar(){
-  const hoje=new Date().toISOString().slice(0,10),d7=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
-  unsubs.push(db.collection('visits').where('dia','>=',d7).onSnapshot(s=>{
-    $('#v7').textContent=s.size;$('#vh').textContent=s.docs.filter(d=>d.data().dia===hoje).length}));
-  unsubs.push(db.collection('products').orderBy('createdAt','desc').onSnapshot(s=>{
-    prods={};$('#lista').innerHTML=s.docs.map(d=>{const p=d.data();prods[d.id]=p;
-      return `<div class="item"><img src="${esc(p.photos?.[0]||p.imageUrl)}" alt=""><div><b>${esc(p.name)}</b><span class="mu">${esc(p.platform)} · Pix ${R(p.price)}</span></div>
-      <button class="sec" onclick="editar('${d.id}')">Editar</button></div>`}).join('')||'<p class="mu">Nenhum produto ainda. Cadastre o primeiro acima.</p>'}));
-  unsubs.push(db.collection('orders').onSnapshot(s=>{
-    const os=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-    const val=o=>o.total??0,pagos=os.filter(o=>o.paid);
-    $('#vp').textContent=R(pagos.reduce((t,o)=>t+Number(val(o)),0));$('#pp').textContent=os.length-pagos.length;
-    const card=o=>`<div class="item"><div><b>${esc(o.customerName||'Cliente')}</b><span class="mu">${R(val(o))}</span></div>
-      <span class="tag ${o.paid?'pago':''}">${o.paid?'Pago':'Pendente'}</span></div>`;
-    $('#ult').innerHTML=os.slice(0,5).map(card).join('')||'<p class="mu">Sem pedidos ainda.</p>';
-    $('#peds').innerHTML=os.map(o=>`<div class="item"><div><b>${esc(o.customerName||'Cliente')}</b><span class="mu">${R(val(o))}</span></div>
-      <button class="sec" onclick="alt('${o.id}','paid',${!o.paid})">${o.paid?'Pago ✓':'Marcar pago'}</button>
-      <button class="sec" onclick="alt('${o.id}','status','${o.status==='recebido'?'pendente':'recebido'}')">${o.status==='recebido'?'Recebido ✓':'Marcar recebido'}</button></div>`).join('')||'<p class="mu">Sem pedidos ainda.</p>'}));
-}
-const alt=(id,c,v)=>db.doc('orders/'+id).update({[c]:v});
-
-function prev(){const l=parseFloat($('#liq').value);
-  if(!l){$('#prev').textContent='Digite o valor para ver o preço no Pix e no cartão.';return}
-  const p=precos(l);$('#prev').textContent=`Pix: ${R(p.pix)} · Cartão: ${R(p.credito)} (parcelas: o cliente paga a taxa)`}
-
-function comprimir(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{
-  const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
-  c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(f)})}
-async function addFotos(el){for(const f of el.files){if(fotos.length>=5)break;fotos.push(await comprimir(f))}el.value='';ver()}
-function ver(){$('#fotos').innerHTML=fotos.map((f,i)=>`<span><img src="${f}" alt="Foto ${i+1}"><i onclick="fotos.splice(${i},1);ver()">×</i></span>`).join('')}
-function limpar(){editId=null;fotos=[];['nome','desc','liq'].forEach(i=>$('#'+i).value='');$('#ftit').textContent='Novo produto';ver();prev()}
-function editar(id){const p=prods[id];editId=id;fotos=[...(p.photos||(p.imageUrl?[p.imageUrl]:[]))];$('#nome').value=p.name;$('#desc').value=p.description||'';
-  $('#plat').value=p.platform;$('#liq').value=p.net||'';$('#ftit').textContent='Editando: '+p.name;ver();prev();scrollTo(0,0)}
-async function salvar(){
-  const l=parseFloat($('#liq').value),nome=$('#nome').value.trim();
-  if(!nome||!l||!fotos.length){alert('Preencha o nome, o valor e adicione ao menos 1 foto.');return}
-  const p=precos(l),d={name:nome,platform:$('#plat').value,description:$('#desc').value.trim(),net:l,price:p.pix,priceCard:p.credito,photos:fotos,imageUrl:fotos[0]};
-  if(!editId)d.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-  try{editId?await db.doc('products/'+editId).update(d):await db.collection('products').add(d);limpar()}
-  catch(e){alert('Não salvou: '+e.message)}
-}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
