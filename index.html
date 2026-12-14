@@ -91,7 +91,7 @@ const TX={pix:0.0099,cred:0.0498}; // taxas do Mercado Pago (Checkout, na hora)
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const precos=l=>({pix:Math.ceil(l/(1-TX.pix)),credito:Math.ceil(l/(1-TX.cred))});
+const precos=l=>({pix:Math.round(l*100)/100,credito:Math.ceil(l/(1-TX.cred))});
 let fotos=[],editId=null,prods={},unsubs=[];
 
 function entrar(){auth.signInWithEmailAndPassword($('#em').value,$('#pw').value).catch(()=>$('#erro').textContent='E-mail ou senha incorretos.')}
@@ -113,7 +113,7 @@ function iniciar(){
   unsubs.push(db.collection('products').orderBy('createdAt','desc').onSnapshot(s=>{
     prods={};$('#lista').innerHTML=s.docs.map(d=>{const p=d.data();prods[d.id]=p;
       return `<div class="item"><img src="${esc(p.photos?.[0]||p.imageUrl)}" alt=""><div><b>${esc(p.name)}</b><span class="mu">${esc(p.platform)} · Pix ${R(p.price)}</span></div>
-      <button class="sec" onclick="editar('${d.id}')">Editar</button></div>`}).join('')||'<p class="mu">Nenhum produto ainda. Cadastre o primeiro acima.</p>'}));
+      <button class="sec" onclick="editar('${d.id}')">Editar</button><button class="del" onclick="excluir('${d.id}')">Excluir</button></div>`}).join('')||'<p class="mu">Nenhum produto ainda. Cadastre o primeiro acima.</p>'}));
   unsubs.push(db.collection('orders').onSnapshot(s=>{
     const os=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
     const val=o=>o.total??0,pagos=os.filter(o=>o.paid);
@@ -129,13 +129,17 @@ const alt=(id,c,v)=>db.doc('orders/'+id).update({[c]:v});
 
 function prev(){const l=parseFloat($('#liq').value);
   if(!l){$('#prev').textContent='Digite o valor para ver o preço no Pix e no cartão.';return}
-  const p=precos(l);$('#prev').textContent=`Pix: ${R(p.pix)} · Cartão: ${R(p.credito)} (parcelas: o cliente paga a taxa)`}
+  const p=precos(l);$('#prev').textContent=`Pix: ${R(p.pix)} (sem acréscimo) · Cartão: ${R(p.credito)} (parcelas: o cliente paga a taxa)`}
 
 function comprimir(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{
   const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
   c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(f)})}
 async function addFotos(el){for(const f of el.files){if(fotos.length>=5)break;fotos.push(await comprimir(f))}el.value='';ver()}
 function ver(){$('#fotos').innerHTML=fotos.map((f,i)=>`<span><img src="${f}" alt="Foto ${i+1}"><i onclick="fotos.splice(${i},1);ver()">×</i></span>`).join('')}
+async function excluir(id){
+  const p=prods[id];if(!p||!confirm('Excluir "'+p.name+'"? Isso não pode ser desfeito.'))return;
+  try{await db.doc('products/'+id).delete();if(editId===id)limpar()}catch(e){alert('Não excluiu: '+e.message)}
+}
 function limpar(){editId=null;fotos=[];['nome','desc','liq'].forEach(i=>$('#'+i).value='');$('#ftit').textContent='Novo produto';ver();prev()}
 function editar(id){const p=prods[id];editId=id;fotos=[...(p.photos||(p.imageUrl?[p.imageUrl]:[]))];$('#nome').value=p.name;$('#desc').value=p.description||'';
   $('#plat').value=p.platform;$('#liq').value=p.net||'';$('#ftit').textContent='Editando: '+p.name;ver();prev();scrollTo(0,0)}
